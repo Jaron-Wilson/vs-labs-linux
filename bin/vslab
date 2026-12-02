@@ -558,10 +558,10 @@ def write_build_records(lab, tc, srcs, abs_srcs, includes, flags, tail, lflags, 
     """Write the MSBuild bookkeeping files from the commands that were really run.
     The command logs are exact; the read logs come from /showIncludes (same file set, order as cl saw it)."""
     d = lab.proj_dir / CFG.rel_unix
-    g8 = lab.guid.strip("{}").split("-")[0].lower()
-    tl = d / f"{lab.name[:8]}.{g8}.tlog"
+    tname = tlog_dir_name(lab.name, lab.guid)          # <Name>.tlog, or <Name[:8]>.<guid8>.tlog for names over 16 characters
+    tl = d / tname
     tl.mkdir(exist_ok=True)
-    (d / f"{lab.name[:8]}.{g8}_MD.tlog").mkdir(exist_ok=True)
+    (d / (tname[:-len(".tlog")] + "_MD.tlog")).mkdir(exist_ok=True)
     (d / "microsoft/STL").mkdir(parents=True, exist_ok=True)
     wproj, wsol = lab.win_proj, lab.win_sol
     clcmd = " ".join(flags + [t[:3] + t[3:].upper() if t.startswith(("/Fo", "/Fd")) else t for t in tail])
